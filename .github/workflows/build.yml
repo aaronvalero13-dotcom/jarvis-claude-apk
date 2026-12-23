@@ -1,0 +1,25 @@
+name: Compilar APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Permite subir solo JARVIS.zip al repositorio desde el teléfono.
+      - name: Descomprimir si hace falta
+        run: if [ -f JARVIS.zip ]; then unzip -oq JARVIS.zip; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-apk
+          path: "**/build/outputs/apk/debug/*.apk"
+          if-no-files-found: error
